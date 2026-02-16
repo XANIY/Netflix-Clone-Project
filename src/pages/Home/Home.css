@@ -121,3 +121,36 @@
         gap: 5px;
     }
 }
+
+
+.hero-slider {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+}
+
+.hero-track {
+  display: flex;
+  width: 100%;
+  transition: transform 1s ease-in-out;
+}
+
+.hero-slide {
+  min-width: 100%;
+  position: relative;
+}
+
+.banner-img {
+  width: 100%;
+  height: 100vh;
+  object-fit: cover;
+}
+
+.hero-caption {
+  position: absolute;
+  bottom: 20%;
+  left: 6%;
+  max-width: 40%;
+  color: white;
+}

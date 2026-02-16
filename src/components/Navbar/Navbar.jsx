@@ -1,17 +1,28 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import './Navbar.css'
+import search_icon from '../../assets/search_icon.svg'
+
 
 import logo from '../../assets/logo.png'
-import search_icon from '../../assets/search_icon.svg'
 import bell_icon from '../../assets/bell_icon.svg'
 import profile_img from '../../assets/profile_img.png'
 import caret_icon from '../../assets/caret_icon.svg'
 import { logout } from '../../firebase'
+import { useNavigate } from 'react-router-dom'
+
+const API_KEY = "4206573de02a51bf21830bcea9de8dbc"
 
 const Navbar = () => {
 
   const navRef = useRef(null)
+  const navigate = useNavigate()
 
+  const [searchQuery, setSearchQuery] = useState("")
+  const [searchResults, setSearchResults] = useState([])
+  const [showResults, setShowResults] = useState(false)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+
+  // Scroll effect
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 80) {
@@ -22,12 +33,41 @@ const Navbar = () => {
     }
 
     window.addEventListener('scroll', handleScroll)
-
-    // CLEANUP (very important)
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-    }
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Search logic
+  useEffect(() => {
+    if (searchQuery.trim() === "") {
+      setSearchResults([])
+      setShowResults(false)
+      return
+    }
+
+    const fetchSearch = async () => {
+      try {
+        const response = await fetch(
+          `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${searchQuery}`
+        )
+        const data = await response.json()
+        setSearchResults(data.results || [])
+        setShowResults(true)
+      } catch (error) {
+        console.error(error)
+      }
+    }
+
+    const debounce = setTimeout(fetchSearch, 400)
+    return () => clearTimeout(debounce)
+
+  }, [searchQuery])
+
+  const handleMovieClick = (id) => {
+    setSearchQuery("")
+    setShowResults(false)
+    setIsSearchOpen(false)
+    navigate(`/player/${id}`)
+  }
 
   return (
     <div ref={navRef} className="navbar">
@@ -44,7 +84,47 @@ const Navbar = () => {
       </div>
 
       <div className="navbar-right">
-        <img src={search_icon} alt="Search" className="icons" />
+
+        {/* NETFLIX STYLE SEARCH */}
+        <div className={`search-container ${isSearchOpen ? "active" : ""}`}>
+          
+          <div 
+            className="search-icon"
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+          >
+            
+            <img 
+  src={search_icon}
+  alt="search"
+  className="search-icon"
+  onClick={() => setIsSearchOpen(!isSearchOpen)}
+/>
+
+          </div>
+
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search for movies or TV shows"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+
+          {showResults && searchResults.length > 0 && (
+            <div className="search-results">
+              {searchResults.map(movie => (
+                <div
+                  key={movie.id}
+                  className="search-item"
+                  onClick={() => handleMovieClick(movie.id)}
+                >
+                  {movie.title}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
         <p>Children</p>
         <img src={bell_icon} alt="Notifications" className="icons" />
 
@@ -56,6 +136,7 @@ const Navbar = () => {
             <p onClick={() => logout()}>Sign Out from Netflix</p>
           </div>
         </div>
+
       </div>
     </div>
   )
