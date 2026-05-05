@@ -67,6 +67,31 @@
 
 .more-cards {
     padding-left: 6%;
+    padding-top: 24px;
+    scroll-margin-top: 86px;
+}
+
+.browse-heading {
+    margin-bottom: -18px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.empty-list {
+    min-height: 220px;
+    padding: 70px 24px 40px 0;
+    color: #d8d8d8;
+}
+
+.empty-list h2 {
+    margin-bottom: 10px;
+    color: #fff;
+    font-size: 28px;
+}
+
+.empty-list p {
+    max-width: 440px;
+    line-height: 1.5;
 }
 
 /* ---------- TABLET ---------- */
@@ -102,6 +127,11 @@
 
     .more-cards {
         padding-left: 4%;
+        scroll-margin-top: 74px;
+    }
+
+    .browse-heading {
+        font-size: 22px;
     }
 }
 
@@ -153,4 +183,100 @@
   left: 6%;
   max-width: 40%;
   color: white;
+}
+
+body.white-theme .home {
+    background: #f6f6f6;
+    color: #111;
+}
+
+body.white-theme .hero-caption {
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78);
+}
+
+body.white-theme .hero-btns .btn img {
+    filter: brightness(0);
+}
+
+body.white-theme .browse-heading,
+body.white-theme .title-cards h2,
+body.white-theme .empty-list h2 {
+    color: #111;
+}
+
+body.white-theme .empty-list {
+    color: #555;
+}
+
+body.glass-theme .home {
+    min-height: 100vh;
+    background: transparent;
+    color: #fff;
+}
+
+body.glass-theme .hero-slider::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 48%;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(5, 5, 5, 0.42) 52%, rgba(5, 5, 5, 0.08));
+}
+
+body.glass-theme .banner-img {
+    filter: saturate(1.14) contrast(1.02);
+}
+
+body.glass-theme .hero-caption {
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+}
+
+body.glass-theme .hero-btns .btn {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+body.glass-theme .hero-btns .btn:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.86);
+}
+
+body.glass-theme .hero-btns .btn.dark-btn {
+    background: rgba(25, 28, 36, 0.54);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+body.glass-theme .more-cards {
+    margin-top: -80px;
+    padding-top: 104px;
+    padding-bottom: 30px;
+    background: linear-gradient(180deg, rgba(5, 5, 5, 0.08), rgba(10, 12, 18, 0.42));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: glassContentRise 0.55s ease both;
+}
+
+body.glass-theme .browse-heading,
+body.glass-theme .title-cards h2,
+body.glass-theme .empty-list h2 {
+    color: #fff;
+}
+
+body.glass-theme .empty-list {
+    color: #d8d8d8;
+}
+
+@keyframes glassContentRise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

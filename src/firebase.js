@@ -1,3 +1,6 @@
+
+
+
 // Firebase core
 import { initializeApp } from "firebase/app"
 
@@ -5,6 +8,8 @@ import { initializeApp } from "firebase/app"
 import {
   getAuth,
   createUserWithEmailAndPassword,
+   EmailAuthProvider,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth"
@@ -69,4 +74,15 @@ const logout = async () => {
   }
 }
 
-export { auth, db, signup, login, logout }
+const verifyPassword = async (password) => {
+  const user = auth.currentUser
+
+  if (!user?.email) {
+    throw new Error("Please sign in again to continue.")
+  }
+
+  const credential = EmailAuthProvider.credential(user.email, password)
+  await reauthenticateWithCredential(user, credential)
+}
+
+export { auth, db, signup, login, logout, verifyPassword }
