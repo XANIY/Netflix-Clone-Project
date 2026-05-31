@@ -1,16 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import './Navbar.css'
 import search_icon from '../../assets/search_icon.svg'
-
-
 import logo from '../../assets/logo.png'
 import bell_icon from '../../assets/bell_icon.svg'
 import profile_img from '../../assets/profile_img.png'
 import caret_icon from '../../assets/caret_icon.svg'
- import { logout, verifyPassword } from '../../firebase'
+import { logout, verifyPassword } from '../../firebase'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 
-const API_KEY = "4206573de02a51bf21830bcea9de8dbc"
+const API_KEY = import.meta.env.VITE_TMDB_KEY
 const THEME_KEY = 'netflix_theme'
 const CHILDREN_MODE_KEY = 'netflix_children_mode'
 const childrenGenreIds = [16, 10751]
@@ -66,9 +64,10 @@ const Navbar = () => {
     }
   }, [])
 
-  // Scroll effect
   useEffect(() => {
     const handleScroll = () => {
+      if (!navRef.current) return
+
       if (window.scrollY > 80) {
         navRef.current.classList.add('nav-dark')
       } else {
@@ -97,23 +96,23 @@ const Navbar = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Search logic
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+      if (searchQuery.trim() === "") {
       return
     }
 
     const fetchSearch = async () => {
       try {
         const response = await fetch(
-          `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${searchQuery}&include_adult=false`
+          `https://api.themoviedb.org/3/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(searchQuery)}&include_adult=false`
         )
         const data = await response.json()
         const results = isChildrenMode
-          ? (data.results || []).filter((movie) =>
-              movie.genre_ids?.some((genreId) => childrenGenreIds.includes(genreId))
+          ? (data.results || []).filter((item) =>
+              item.media_type !== 'person' &&
+              item.genre_ids?.some((genreId) => childrenGenreIds.includes(genreId))
             )
-          : data.results || []
+          : (data.results || []).filter((item) => item.media_type !== 'person')
 
         setSearchResults(results)
         setShowResults(true)
@@ -310,22 +309,16 @@ const Navbar = () => {
 
       <div className="navbar-right">
 
-        {/* NETFLIX STYLE SEARCH */}
         <div className={`search-container ${isSearchOpen ? "active" : ""}`}>
           
-          <div 
-            className="search-icon"
+          <button
+            className="search-button"
+            type="button"
+            aria-label="Search"
             onClick={() => setIsSearchOpen(!isSearchOpen)}
           >
-            
-            <img 
-  src={search_icon}
-  alt="search"
-  className="search-icon"
-  onClick={() => setIsSearchOpen(!isSearchOpen)}
-/>
-
-          </div>
+            <img src={search_icon} alt="" />
+          </button>
 
           <input
             type="text"
@@ -339,11 +332,11 @@ const Navbar = () => {
             <div className="search-results">
               {searchResults.map(movie => (
                 <div
-                  key={movie.id}
+                  key={`${movie.media_type}-${movie.id}`}
                   className="search-item"
                   onClick={() => handleMovieClick(movie.id)}
                 >
-                  {movie.title}
+                  {movie.title || movie.name}
                 </div>
               ))}
             </div>
@@ -411,7 +404,7 @@ const Navbar = () => {
           <img src={caret_icon} alt="Menu" />
 
           <div className="dropdown">
-            <p onClick={() => logout()}>Sign Out from Netflix</p>
+            <p onClick={() => logout().catch(console.error)}>Sign Out from Netflix</p>
           </div>
         </div>
 

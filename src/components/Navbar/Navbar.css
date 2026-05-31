@@ -51,7 +51,6 @@
     font-weight: 600;
 }
 
-/* RIGHT SIDE */
 .navbar-right {
     display: flex;
     align-items: center;
@@ -429,7 +428,6 @@
     transform: translateX(22px);
 }
 
-/* PROFILE DROPDOWN */
 .navbar-profile {
     display: flex;
     gap: 10px;
@@ -460,13 +458,11 @@
     display: block;
 }
 
-/* SCROLLED NAVBAR */
 .nav-dark {
     background: #141414;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* ---------- TABLET ---------- */
 @media (max-width: 800px) {
     .navbar {
         padding: 20px 4%;
@@ -476,7 +472,6 @@
         display: none;
     }
 
-    /* ONLY icons shrink, not logo */
     .navbar-right .icons {
         width: 18px;
     }
@@ -486,7 +481,6 @@
     }
 }
 
-/* ---------- MOBILE ---------- */
 @media (max-width: 500px) {
     .navbar {
         height: 20px;
@@ -509,9 +503,6 @@
     }
 }
 
-/* ========================= */
-/* NETFLIX STYLE SEARCH BAR */
-/* ========================= */
 
 .search-container {
   position: relative;
@@ -527,10 +518,14 @@
   border: 1px solid white;
 }
 
-.search-icon {
+.search-button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-  font-size: 18px;
-  color: #e50914;   /* Netflix red */
 }
 
 

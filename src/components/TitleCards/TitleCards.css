@@ -3,7 +3,6 @@
     margin-bottom: 30px;
 }
 
-/* Title */
 .title-cards h2 {
     margin-bottom: 8px;
 }
@@ -45,7 +44,6 @@
     right: 0;
 }
 
-/* Card row */
 .card-list {  
     display: flex;
     gap: 10px;
@@ -53,7 +51,6 @@
     overflow-y: hidden;
     scroll-behavior: smooth;
 
-    /* Netflix alignment */
     margin-left: -6%;
     padding-left: 6%;
 }
@@ -186,8 +183,6 @@ body.glass-theme .card-list .card {
     border-color: rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.08);
     box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -204,8 +199,6 @@ body.glass-theme .card-list .card::after {
 body.glass-theme .row-arrow {
     background: rgba(18, 20, 28, 0.44);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 }
 
 body.glass-theme .row-arrow:hover {
@@ -214,11 +207,8 @@ body.glass-theme .row-arrow:hover {
 
 body.glass-theme .my-list-btn {
     background: rgba(20, 20, 20, 0.64);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
-/* ---------- TABLET ---------- */
 @media (max-width: 1024px) {
     .card-list img {
         width: 100%;
@@ -229,7 +219,6 @@ body.glass-theme .my-list-btn {
     }
 }
 
-/* ---------- SMALL TABLET ---------- */
 @media (max-width: 800px) {
     .card-list {
         margin-left: -4%;
@@ -253,7 +242,6 @@ body.glass-theme .my-list-btn {
     }
 }
 
-/* ---------- MOBILE ---------- */
 @media (max-width: 500px) {
     .card-list {
         margin-left: -4%;

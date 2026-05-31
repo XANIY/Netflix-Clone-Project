@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login.css";
 import logo from "../../assets/logo.png";
-// import { login, signup } from "../../firebase"; // your firebase helpers
 import netflix_spinner from "../../assets/netflix_spinner.gif";
 import { toast } from "react-toastify";
+import { login, signup } from "../../firebase";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -20,16 +20,16 @@ const Login = () => {
 
     try {
       if (signState === "Sign In") {
-        // Ensure login returns a promise that resolves on success
-        const res = await login(email, password);
-        // If your firebase.login returns the user object, you can inspect it
-        console.log("Firebase login result:", res);
+        await login(email, password);
         toast.success("Logged in successfully");
-        navigate("/", { replace: true }); // navigate to home
+        navigate("/", { replace: true });
       } else {
         await signup(name, email, password);
         toast.success("Account created successfully");
         setSignState("Sign In");
+        setName("");
+        setEmail("");
+        setPassword("");
       }
     } catch (error) {
       console.error("Auth error:", error);

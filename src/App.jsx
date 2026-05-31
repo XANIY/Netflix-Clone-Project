@@ -1,14 +1,12 @@
-// src/App.jsx
 import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { onAuthStateChanged, getAuth } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import Home from "./pages/Home/Home";
 import Login from "./pages/Login/Login";
 import Player from "./pages/Player/Player";
 import Info from "./pages/Info/Info";
 import { ToastContainer } from "react-toastify";
-
-const auth = getAuth();
+import { auth } from "./firebase";
 
 const App = () => {
   const [user, setUser] = useState(null);
@@ -24,7 +22,7 @@ const App = () => {
   }, []);
 
   if (loading) {
-    return null; // or a loader component
+    return null;
   }
 
   return (

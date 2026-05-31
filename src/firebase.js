@@ -1,27 +1,15 @@
-
-
-
-// Firebase core
 import { initializeApp } from "firebase/app"
-
-// Firebase Auth
 import {
-  getAuth,
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
-   EmailAuthProvider,
+  getAuth,
   reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut
 } from "firebase/auth"
 
-// Firestore
-import {
-  getFirestore,
-  collection,
-  addDoc
-} from "firebase/firestore"
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
 
-// Firebase config
 const firebaseConfig = {
   apiKey: "AIzaSyDsDAg0ArFKDLV-kSrRJebH-kaQw7-Wolw",
   authDomain: "netflix-clone-a5437.firebaseapp.com",
@@ -31,48 +19,50 @@ const firebaseConfig = {
   appId: "1:711893555165:web:1e1e69578ef42c3a838834"
 }
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
-const db = getFirestore(app)
 
-// SIGN UP
-const signup = async (name, email, password) => {
-  try {
-    const res = await createUserWithEmailAndPassword(auth, email, password)
-    const user = res.user
-
-    await addDoc(collection(db, "users"), {
-      uid: user.uid,
+const saveUserProfile = async ({ uid, name, email }) => {
+  const response = await fetch(`${API_BASE_URL}/users`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      uid,
       name,
-      authProvider: "local",
-      email
+      email,
+      authProvider: "firebase"
     })
+  })
 
-  } catch (error) {
-    console.error(error)
-    alert(error.message)
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(data?.error || "Could not save user profile")
   }
+
+  return data
 }
 
-// LOGIN
+const signup = async (name, email, password) => {
+  const { user } = await createUserWithEmailAndPassword(auth, email, password)
+
+  await saveUserProfile({
+    uid: user.uid,
+    name,
+    email: user.email || email
+  })
+
+  return user
+}
+
 const login = async (email, password) => {
-  try {
-    await signInWithEmailAndPassword(auth, email, password)
-  } catch (error) {
-    console.error(error)
-    alert(error.message)
-  }
+  const { user } = await signInWithEmailAndPassword(auth, email, password)
+  return user
 }
 
-// LOGOUT
-const logout = async () => {
-  try {
-    await signOut(auth)
-  } catch (error) {
-    console.error(error)
-  }
-}
+const logout = () => signOut(auth)
 
 const verifyPassword = async (password) => {
   const user = auth.currentUser
@@ -85,4 +75,4 @@ const verifyPassword = async (password) => {
   await reauthenticateWithCredential(user, credential)
 }
 
-export { auth, db, signup, login, logout, verifyPassword }
+export { auth, login, logout, signup, verifyPassword }

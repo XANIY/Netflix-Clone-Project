@@ -1,14 +1,32 @@
 import React, { useRef, useEffect, useState } from 'react'
 import './TitleCards.css'
 import { Link } from 'react-router-dom'
+import cardsData from '../../assets/cards/Cards_data'
 
 const MY_LIST_KEY = 'netflix_my_list'
+const API_KEY = import.meta.env.VITE_TMDB_KEY
+const TMDB_OFFLINE_KEY = 'netflix_tmdb_offline'
+const fallbackCards = cardsData.slice(0, 10).map((card, index) => ({
+  id: `local-${index}`,
+  title: card.name,
+  local_image: card.image,
+  media_type: 'movie'
+}))
 
-const options = {
-  method: 'GET',
-  headers: {
-    accept: 'application/json',
-    Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0MjA2NTczZGUwMmE1MWJmMjE4MzBiY2VhOWRlOGRiYyIsIm5iZiI6MTc2OTYyNTM2NC4zODQsInN1YiI6IjY5N2E1NzE0M2JiZDdjZjY4NGExZDYzNiIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.iPwr90Jx7BzBrwwFCLBPaJLATMJhSZj3CZUPYuhIM5M'
+const fetchWithTimeout = async (url, timeout = 900) => {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), timeout)
+
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+
+    if (!response.ok) {
+      throw new Error(`TMDB request failed with ${response.status}`)
+    }
+
+    return response.json()
+  } finally {
+    window.clearTimeout(timer)
   }
 }
 
@@ -21,7 +39,9 @@ const getSavedList = () => {
 }
 
 const TitleCards = ({ title, category, mediaType = 'movie', fetchPath, cards }) => {
-  const [apiData, setApiData] = useState([])
+  const [apiData, setApiData] = useState(() =>
+    sessionStorage.getItem(TMDB_OFFLINE_KEY) === 'true' ? fallbackCards : []
+  )
   const [savedIds, setSavedIds] = useState(() => getSavedList().map((movie) => movie.id))
   const cardsRef = useRef(null)
   const scrollIntervalRef = useRef(null)
@@ -70,20 +90,35 @@ const TitleCards = ({ title, category, mediaType = 'movie', fetchPath, cards }) 
 
   useEffect(() => {
     if (cards) return
+    let isMounted = true
 
-    setApiData([])
+    if (sessionStorage.getItem(TMDB_OFFLINE_KEY) === 'true') {
+      return
+    }
 
     const url = fetchPath
-      ? `https://api.themoviedb.org/3/${fetchPath}`
-      : `https://api.themoviedb.org/3/${mediaType}/${category ?? 'now_playing'}?language=en-US&page=1`
+      ? `https://api.themoviedb.org/3/${fetchPath}${fetchPath.includes('?') ? '&' : '?'}api_key=${API_KEY}`
+      : `https://api.themoviedb.org/3/${mediaType}/${category ?? 'now_playing'}?api_key=${API_KEY}&language=en-US&page=1`
 
-    fetch(
-      url,
-      options
-    )
-      .then(res => res.json())
-      .then(res => setApiData(res.results || []))
-      .catch(err => console.error(err))
+    fetchWithTimeout(url)
+      .then(res => {
+        if (isMounted) {
+          const results = res.results || []
+          setApiData(results.length > 0 ? results : fallbackCards)
+        }
+      })
+      .catch(err => {
+        console.error(err)
+        sessionStorage.setItem(TMDB_OFFLINE_KEY, 'true')
+
+        if (isMounted) {
+          setApiData(fallbackCards)
+        }
+      })
+
+    return () => {
+      isMounted = false
+    }
   }, [cards, category, fetchPath, mediaType])
 
   useEffect(() => {
@@ -126,6 +161,7 @@ const TitleCards = ({ title, category, mediaType = 'movie', fetchPath, cards }) 
       id: card.id,
       title: card.title || card.name || card.original_title || card.original_name,
       backdrop_path: card.backdrop_path,
+      local_image: card.local_image,
       media_type: card.media_type || mediaType
     }
 
@@ -154,21 +190,21 @@ const TitleCards = ({ title, category, mediaType = 'movie', fetchPath, cards }) 
           onTouchCancel={stopContinuousScroll}
           aria-label={`Scroll ${title ?? 'movies'} left`}
         >
-          ‹
+          &lt;
         </button>
 
         <div className="card-list" ref={cardsRef}>
           {displayCards.map((card) => (
-            card.backdrop_path && (
+            (card.backdrop_path || card.local_image) && (
               <div className="card" key={card.id}>
                 <Link
-                  to={`/player/${card.id}`}
+                  to={card.local_image ? '#' : `/player/${card.id}`}
                   className="card-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={card.local_image ? undefined : '_blank'}
+                  rel={card.local_image ? undefined : 'noopener noreferrer'}
                 >
                   <img
-                    src={`https://image.tmdb.org/t/p/w500${card.backdrop_path}`}
+                    src={card.local_image || `https://image.tmdb.org/t/p/w500${card.backdrop_path}`}
                     alt={card.title || card.name || card.original_title || card.original_name}
                   />
                   <p>{card.title || card.name || card.original_title || card.original_name}</p>
@@ -198,7 +234,7 @@ const TitleCards = ({ title, category, mediaType = 'movie', fetchPath, cards }) 
           onTouchCancel={stopContinuousScroll}
           aria-label={`Scroll ${title ?? 'movies'} right`}
         >
-          ›
+          &gt;
         </button>
       </div>
     </div>

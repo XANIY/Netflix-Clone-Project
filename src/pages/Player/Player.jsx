@@ -5,7 +5,6 @@ import { useParams, useNavigate } from 'react-router-dom'
 
 const API_KEY = import.meta.env.VITE_TMDB_KEY
 
-// Fallback trailer (Inception Official Trailer)
 const FALLBACK_VIDEO = {
   key: "YoHD9XEInc0",
   name: "Official Trailer",
@@ -45,7 +44,6 @@ const Player = () => {
 
         let data = await response.json()
 
-        // If empty, try TV endpoint
         if (!data.results || data.results.length === 0) {
           response = await fetch(
             `https://api.themoviedb.org/3/tv/${id}/videos?api_key=${API_KEY}&language=en-US`

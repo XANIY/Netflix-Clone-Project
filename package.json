@@ -2,10 +2,11 @@
   "name": "netflix-clone",
   "private": true,
   "version": "0.0.0",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "vite --configLoader native",
+    "server": "npm --prefix backend start",
+    "build": "vite build --configLoader native",
     "lint": "eslint .",
     "preview": "vite preview"
   },
